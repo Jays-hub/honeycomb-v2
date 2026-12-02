@@ -18,6 +18,8 @@ const banner = () => document.querySelector('.banner-clock').textContent
 const rowOf = (title) => screen.getAllByRole('link', { name: title })[0].closest('li')
 const listTitles = () => [...document.querySelectorAll('ol.rows .row-title')].map((a) => a.textContent)
 const dayOf = (name) => screen.getByRole('heading', { name }).closest('li')
+// Due dates use no-break spaces so "10:00 AM" never splits; compare them as plain spaces.
+const textOf = (el) => el.textContent.replace(/\u00a0/g, ' ')
 const toast = () => document.querySelector('.toast')?.textContent ?? ''
 
 function mount() {
@@ -217,13 +219,13 @@ describe('Scenario 2', () => {
     await click('Save task')
     expect(listTitles()[3]).toBe('MATH 1554 Homework 9')
     const row = rowOf('MATH 1554 Homework 9')
-    expect(row.textContent).toContain('Fri, Nov 13, 11:59 PM')
+    expect(textOf(row)).toContain('Fri, Nov 13, 11:59 PM')
     expect(within(row).getByText('Changed by you')).toBeTruthy()
     expect(screen.getByText(/moved from 2nd to 4th/)).toBeTruthy()
 
     await user.click(within(row).getByRole('button', { name: 'Restore Canvas date' }))
     expect(listTitles()[1]).toBe('MATH 1554 Homework 9')
-    expect(rowOf('MATH 1554 Homework 9').textContent).toContain('Wed, Nov 11, 11:59 PM')
+    expect(textOf(rowOf('MATH 1554 Homework 9'))).toContain('Wed, Nov 11, 11:59 PM')
   })
 
   it('rejects a time before the demo clock in red, and past days can\'t be picked', async () => {
@@ -305,6 +307,11 @@ describe('V2: the task form (A13 top problems)', () => {
     expect(button('Tonight').getAttribute('aria-pressed')).toBe('false')
     expect(button('Tomorrow').getAttribute('aria-pressed')).toBe('true')
     expect(screen.getByText('Due Mon, Nov 9, 11:59 PM.')).toBeTruthy()
+    await click('No due date')
+    await click('Pick a date')
+    expect(screen.getByText(/Choose a day on the calendar/)).toBeTruthy()
+    await click('Tue, Nov 10')
+    expect(screen.getByText('Due Tue, Nov 10, 11:59 PM.')).toBeTruthy()
 
     await user.type(screen.getByLabelText('Title'), 'Problem set review')
     await user.type(screen.getByLabelText('Minutes'), '75')

@@ -186,9 +186,11 @@ export default function TaskForm() {
             </div>
           )}
           <p className="due-summary" aria-live="polite">
-            {day == null
-              ? 'No due date. Honeycomb lists it under No due date until you add one.'
-              : `Due ${formatDateTime(day + fromClock(time || END_OF_DAY))}.`}
+            {day != null
+              ? `Due ${formatDateTime(day + fromClock(time || END_OF_DAY))}.`
+              : picking
+                ? 'Choose a day on the calendar. Until you do, this task has no due date.'
+                : 'No due date. Honeycomb lists it under No due date until you add one.'}
           </p>
           {fieldError('due')}
           {task && isDateChanged(task) && (

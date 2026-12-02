@@ -65,7 +65,7 @@ try {
 const lines = [
   `# ${version.toUpperCase()} ${version === 'v1' ? 'before' : 'after'} screenshots`,
   '',
-  `Captured ${new Date().toISOString().slice(0, 10)} from ${base} by \`scripts/screenshots.mjs\`.`,
+  `Captured ${new Date().toLocaleDateString('en-CA')} from ${base} by \`scripts/screenshots.mjs\`.`,
   'Laptop shots are 1280 px wide and phone shots 390 px, both at 2x. All data is fictional.',
   '',
   '| File | Shows |',

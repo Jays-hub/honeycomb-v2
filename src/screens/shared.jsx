@@ -52,10 +52,17 @@ export const RepeatTag = ({ repeat }) => (
   </span>
 )
 
+/** "Mon, Nov 9, 10:00 AM" may wrap between the date and the time, never inside either. */
+function keepTogether(text) {
+  const cut = text.lastIndexOf(', ')
+  const glue = (part) => part.replaceAll(' ', '\u00a0')
+  return cut < 0 ? glue(text) : `${glue(text.slice(0, cut))}, ${glue(text.slice(cut + 2))}`
+}
+
 export function DueText({ task, now }) {
   return (
     <>
-      {formatDue(task.due, now)}
+      {keepTogether(formatDue(task.due, now))}
       {task.due < now && <strong className="error-text"> Past due</strong>}
     </>
   )

@@ -67,6 +67,23 @@ get done, and the recommendation card, especially "Why this first" with the free
 | Cells has Change order; ranking ties follow the new order | B4 |
 | A Help screen and first-visit tips on Home explain cells, tags, colors and ranking | V2 rubric: help and guidance |
 
+## Labels that changed from V1
+
+The V1 step-by-step guides quote these, so a V2 guide needs the new wording.
+
+| V1 | V2 |
+|---|---|
+| Add task: "More details" opens Due date, Expected time and % of course grade | Gone. Every field shows, and the optional ones say Optional |
+| Add task: a "Day" dropdown | "Pick a date" opens a calendar; choose the day by its number. Tonight, Tomorrow and No due date stay |
+| Add task: one "Expected time" box | "Hours" and "Minutes" boxes under Expected time |
+| Week: "This week", "Next week" and "Week after" | "Previous week", "This week" and "Next week", with no limit. "Week after" is Next week twice |
+| Nav: Home, Week, Cells | Home, Week, Cells, Help, Settings |
+
+Every V1 label not listed here is unchanged. New controls: Edit, Delete task, Repeats, Week view and
+Month view, Previous month and Next month, Save changes and Remove from every week (classes and
+shifts), Change order, Move up, Move down and Done (Cells), Sync now, Disconnect, Keep connected and
+Log out (Settings), and Got it and More help (Home tips).
+
 ## Design tokens added
 
 | Token | Value | Use |

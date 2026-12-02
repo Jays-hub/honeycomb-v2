@@ -65,6 +65,9 @@ Commands: `npm run dev`, `npm run build`, `npm run preview`, `npm run lint`, `np
 
 ## Current state
 
-V2 work is under way on top of the V1 code: ranking in `src/lib/rank.js`, sample data in
-`src/data/scenarios.js`, state actions in `src/lib/store.js`, and screens in `src/screens/`. Check
-`git log` and `docs/v2-plan.md` for what comes next.
+Every change in `docs/v2-plan.md` is built: ranking in `src/lib/rank.js`, sample data and repeating
+class and shift series in `src/data/scenarios.js`, state actions in `src/lib/store.js`, and screens in
+`src/screens/`. `npm test` runs the ranking cases, the store actions, the scripted run of all three
+scenarios and one UI run per V2 change. `docs/screenshots/v2-after/` holds the after shots. Still to
+do by the team: the V2 step-by-step guides (labels that changed are listed in `docs/v2-plan.md`), the
+UX Report and the AI log.

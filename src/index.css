@@ -952,14 +952,23 @@ details > summary {
 
 .cal-head {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
   align-items: center;
   justify-content: space-between;
 }
 
+.cal-head .btn {
+  white-space: nowrap;
+}
+
+/* The month name takes its own row above the two buttons, so neither button wraps. */
 .cal-month {
+  flex-basis: 100%;
+  order: -1;
   margin: 0;
   font-weight: 700;
+  text-align: center;
 }
 
 .cal-grid {
