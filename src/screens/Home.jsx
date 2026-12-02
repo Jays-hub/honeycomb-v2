@@ -1,9 +1,19 @@
 // Generated with Claude Code (Claude Opus 5.5) for Team A17, CS 3803.
 import { Link, useLocation } from 'react-router'
-import { overloadLine, priorityLabels } from '../lib/rank.js'
-import { SCENARIOS } from '../data/scenarios.js'
+import { overloadLine, priorityMap } from '../lib/rank.js'
 import { useScenario } from '../lib/ScenarioContext.js'
-import { cardTask, markDone, ranking, skip, unskipAll } from '../lib/store.js'
+import {
+  ACCOUNTS,
+  cardTask,
+  disconnectedAccounts,
+  dismissTips,
+  markDone,
+  needsSetup,
+  ranking,
+  rankingBlocks,
+  skip,
+  unskipAll,
+} from '../lib/store.js'
 import { addDays, formatDuration, formatTime, startOfWeek } from '../lib/time.js'
 import { DoneRow, TaskFacts, TaskRow } from './shared.jsx'
 
@@ -58,32 +68,75 @@ function Card({ labels }) {
   )
 }
 
+/** First-visit guidance, until the student dismisses it. Settings and Help can bring it back. */
+function Tips() {
+  const [state, update] = useScenario()
+  if (state.tipsDismissed) return null
+  return (
+    <section className="tips" aria-labelledby="tips-title">
+      <h2 id="tips-title">New to Honeycomb?</h2>
+      <ol>
+        <li>
+          <strong>Do this next</strong> is the one task to start now. <em>Why this first</em> explains the choice, and
+          <em> Not now</em> moves on without hiding it.
+        </li>
+        <li>
+          <strong>This week</strong> ranks everything with a due date. Priority follows the rank: the top third is
+          High.
+        </li>
+        <li>
+          <strong>Add task</strong> needs only a title. Use the Edit button on any row to change it later.
+        </li>
+      </ol>
+      <div className="actions">
+        <button type="button" className="btn btn-small btn-ink" onClick={() => update(dismissTips)}>
+          Got it
+        </button>
+        <Link className="btn btn-small" to={`/${state.id}/help`}>
+          More help
+        </Link>
+      </div>
+    </section>
+  )
+}
+
 export default function Home() {
   const [state] = useScenario()
   const { pathname } = useLocation()
-  const { order, below, overload } = ranking(state)
-  const line = overloadLine(state.tasks, state.now, state.blocks)
-  const labels = new Map(priorityLabels(order.length).map((label, i) => [order[i].id, label]))
-  below.forEach((task) => labels.set(task.id, 'Low'))
+  const result = ranking(state)
+  const { order, below, overload } = result
+  const line = overloadLine(state.tasks, state.now, rankingBlocks(state))
+  const labels = priorityMap(result)
 
   const weekEnd = addDays(startOfWeek(state.now), 7)
   const thisWeek = order.filter((task) => task.due < weekEnd)
   const laterCount = order.length - thisWeek.length
   const undated = state.tasks.filter((t) => t.due == null && !t.done)
   const done = state.tasks.filter((t) => t.done && t.clockMoved != null)
-  const needsSetup = SCENARIOS[state.id].needsConnect && !(state.canvas && state.google)
+  const setup = needsSetup(state)
   const isEmpty = state.tasks.length === 0
+  const disconnected = setup ? [] : disconnectedAccounts(state)
 
   return (
     <div className="home">
+      <Tips />
       <Card labels={labels} />
       <div className="lists">
-        {needsSetup && (
+        {setup && (
           <p className="panel">
             {isEmpty ? 'No tasks yet. ' : 'Setup is not finished. '}
             <Link to={`/${state.id}/connect`}>Connect Canvas and Google Calendar</Link>
           </p>
         )}
+        {disconnected.map((account) => (
+          <p key={account} className="alert" role="status">
+            <strong>{ACCOUNTS[account].name} is disconnected,</strong>{' '}
+            {account === 'canvas'
+              ? 'so new Canvas deadlines won\'t appear.'
+              : 'so class times no longer count against your free time.'}{' '}
+            <Link to={`/${state.id}/settings`}>Reconnect in Settings</Link>
+          </p>
+        ))}
         <div className="list-head">
           <h2>This week</h2>
           <Link className="btn btn-primary" to={`/${state.id}/add`} state={{ from: pathname }}>
@@ -126,12 +179,7 @@ export default function Home() {
             </p>
             <ul className="rows">
               {below.map((task) => (
-                <TaskRow
-                  key={task.id}
-                  task={task}
-                  priority="Low"
-                  skipped={state.skipped.includes(task.id)}
-                />
+                <TaskRow key={task.id} task={task} priority="Low" skipped={state.skipped.includes(task.id)} />
               ))}
             </ul>
           </>

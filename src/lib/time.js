@@ -87,3 +87,67 @@ export function finishTime(start, effort, blocks = []) {
   }
   return cursor + left
 }
+
+const MONTHS_LONG = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+]
+
+export const weekday = (t) => toDate(t).getUTCDay()
+export const WEEKDAY_NAMES = WEEKDAYS
+
+/** "Nov 8" */
+export const formatShortDate = (t) => `${MONTHS[toDate(t).getUTCMonth()]} ${toDate(t).getUTCDate()}`
+
+/** The first minute of the month that `t` falls in, moved by `months`. */
+export function monthStart(t, months = 0) {
+  const d = toDate(t)
+  return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + months, 1) / 60000
+}
+
+/** "November 2026" */
+export const formatMonth = (t) => `${MONTHS_LONG[toDate(t).getUTCMonth()]} ${toDate(t).getUTCFullYear()}`
+
+/** The weeks of a month, Sunday first. Days outside the month are null. */
+export function monthWeeks(month) {
+  const first = monthStart(month)
+  const next = monthStart(month, 1)
+  const weeks = []
+  for (let day = startOfWeek(first); day < next; day = addDays(day, 7)) {
+    weeks.push(Array.from({ length: 7 }, (_, i) => {
+      const d = addDays(day, i)
+      return d >= first && d < next ? d : null
+    }))
+  }
+  return weeks
+}
+
+/**
+ * Turns repeating class and shift series into dated blocks between two times. A series repeats on
+ * its weekdays from `from` to `until`, except on the days in `skip`.
+ */
+export function expandSeries(series, from, to) {
+  const blocks = []
+  for (const s of series) {
+    const last = Math.min(to, s.until)
+    for (let day = startOfDay(Math.max(from, s.from)); day <= last; day = addDays(day, 1)) {
+      if (!s.days.includes(weekday(day)) || s.skip?.includes(day)) continue
+      const start = day + s.start
+      const end = day + s.end
+      if (end <= from || start >= to) continue
+      blocks.push({
+        id: `${s.id}@${day}`,
+        seriesId: s.id,
+        title: s.title,
+        kind: s.kind,
+        place: s.place,
+        source: s.source,
+        start,
+        end,
+      })
+    }
+  }
+  return blocks.sort((a, b) => a.start - b.start)
+}
+
+export const dayOfMonth = (t) => toDate(t).getUTCDate()

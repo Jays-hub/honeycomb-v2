@@ -2,7 +2,7 @@
 import { Link } from 'react-router'
 import { whyFirst } from '../lib/rank.js'
 import { useScenario } from '../lib/ScenarioContext.js'
-import { cardTask, ranking } from '../lib/store.js'
+import { cardTask, ranking, rankingBlocks } from '../lib/store.js'
 
 export default function Why() {
   const [state] = useScenario()
@@ -17,7 +17,7 @@ export default function Why() {
       {task ? (
         <>
           <h2>{task.title}</h2>
-          {whyFirst(task, result, state.now, state.blocks, state.skipped).map((reason) => (
+          {whyFirst(task, result, state.now, rankingBlocks(state), state.skipped).map((reason) => (
             <p key={reason}>{reason}</p>
           ))}
         </>
@@ -35,7 +35,10 @@ export default function Why() {
             The rest rank by least spare time: free time until the task is due, outside classes and
             shifts, minus the time the task takes.
           </li>
-          <li>Ties go to % of course grade, then the order on the Cells screen.</li>
+          <li>
+            Ties go to % of course grade, then your cell order: {state.cellOrder.join(', ')}.{' '}
+            <Link to={`/${state.id}/cells`}>Change it on Cells</Link>.
+          </li>
           <li>If that order would make a task late, the list uses deadline order instead.</li>
         </ol>
         <p>Honeycomb does not consider difficulty, late policy, class standing or sleep.</p>

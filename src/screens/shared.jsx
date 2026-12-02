@@ -1,7 +1,8 @@
 // Generated with Claude Code (Claude Opus 5.5) for Team A17, CS 3803.
-import { Link, useLocation } from 'react-router'
+import { Link } from 'react-router'
+import { KINDS, useBackState } from '../lib/display.js'
 import { useScenario } from '../lib/ScenarioContext.js'
-import { isDateChanged, markDone, restoreCanvasDate, sourceLabel, undoDone, unskip } from '../lib/store.js'
+import { isDateChanged, markDone, REPEATS, restoreCanvasDate, sourceLabel, undoDone, unskip } from '../lib/store.js'
 import { formatDue, formatDuration } from '../lib/time.js'
 
 export function Logo() {
@@ -12,6 +13,44 @@ export function Logo() {
     </svg>
   )
 }
+
+const Icon = ({ size = 18, width = 2, children }) => (
+  <svg className="icon" viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {children}
+  </svg>
+)
+
+export const PencilIcon = () => (
+  <Icon>
+    <path d="M4 20h4L19 9l-4-4L4 16v4Z" />
+    <path d="m13.5 6.5 4 4" />
+  </Icon>
+)
+
+export const WarnIcon = () => (
+  <Icon size={15} width={2.25}>
+    <path d="M12 3 2 21h20L12 3Z" />
+    <path d="M12 10v5M12 18v.01" />
+  </Icon>
+)
+
+export const RepeatIcon = () => (
+  <Icon size={15} width={2.25}>
+    <path d="M4 11V9a3 3 0 0 1 3-3h12m-3-3 3 3-3 3M20 13v2a3 3 0 0 1-3 3H5m3 3-3-3 3-3" />
+  </Icon>
+)
+
+export const NoDueTag = () => (
+  <span className="tag tag-warn">
+    <WarnIcon /> No due date
+  </span>
+)
+
+export const RepeatTag = ({ repeat }) => (
+  <span className="tag">
+    <RepeatIcon /> Repeats {REPEATS[repeat].word}
+  </span>
+)
 
 export function DueText({ task, now }) {
   return (
@@ -25,14 +64,24 @@ export function DueText({ task, now }) {
 export function TaskFacts({ task, now, priority }) {
   return (
     <dl className="facts">
-      {task.due != null && (
-        <div>
-          <dt>Due</dt>
-          <dd>
-            <DueText task={task} now={now} /> <span className="tag">{sourceLabel(task)}</span>
-          </dd>
-        </div>
-      )}
+      <div>
+        <dt>Due</dt>
+        <dd>
+          {task.due == null ? (
+            <NoDueTag />
+          ) : (
+            <>
+              <DueText task={task} now={now} /> <span className="tag">{sourceLabel(task)}</span>
+              {task.repeat && (
+                <>
+                  {' '}
+                  <RepeatTag repeat={task.repeat} />
+                </>
+              )}
+            </>
+          )}
+        </dd>
+      </div>
       <div>
         <dt>Expected time</dt>
         <dd>
@@ -57,13 +106,23 @@ export function TaskFacts({ task, now, priority }) {
   )
 }
 
+/** The Edit button every task row carries, with a pencil so it reads as edit at a glance. */
+export function EditLink({ task }) {
+  const [state] = useScenario()
+  return (
+    <Link className="btn btn-small btn-icon" to={`/${state.id}/task/${task.id}`} state={useBackState()} aria-label={`Edit ${task.title}`}>
+      <PencilIcon /> Edit
+    </Link>
+  )
+}
+
 export function TaskRow({ task, priority, skipped, hint }) {
   const [state, update] = useScenario()
-  const { pathname } = useLocation()
+  const back = useBackState()
   return (
     <li className={skipped ? 'row row-skipped' : 'row'}>
       <div className="row-head">
-        <Link className="row-title" to={`/${state.id}/task/${task.id}`} state={{ from: pathname }}>
+        <Link className="row-title" to={`/${state.id}/task/${task.id}`} state={back}>
           {task.title}
         </Link>
         {skipped && <span className="tag tag-strong">Skipped</span>}
@@ -74,6 +133,7 @@ export function TaskRow({ task, priority, skipped, hint }) {
         <button type="button" className="btn btn-small" onClick={() => update(markDone, task.id)}>
           Mark done
         </button>
+        <EditLink task={task} />
         {skipped && (
           <button type="button" className="btn btn-small" onClick={() => update(unskip, task.id)}>
             Undo skip
@@ -105,5 +165,22 @@ export function DoneRow({ task }) {
         </div>
       )}
     </li>
+  )
+}
+
+/** What each color on Week and Month means. Every item also names its kind in words. */
+export function Legend() {
+  return (
+    <div className="legend">
+      <h2 className="legend-title">What the colors mean</h2>
+      <ul>
+        {Object.entries(KINDS).map(([kind, { label }]) => (
+          <li key={kind}>
+            <span className={`swatch swatch-${kind}`} aria-hidden="true" />
+            {label}
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }

@@ -1,14 +1,16 @@
 // Generated with Claude Code (Claude Opus 5.5) for Team A17, CS 3803.
 import { describe, expect, it } from 'vitest'
-import { QUIZ, SCENARIOS, SCENARIO_2_BLOCKS, SCENARIO_2_IMPORT } from '../data/scenarios.js'
-import { overloadLine, priorityLabels, rank, spareTime, whyFirst } from './rank.js'
-import { at, finishTime, freeMinutes, parseDuration } from './time.js'
+import { QUIZ, SCENARIOS, SCENARIO_2_IMPORT, SCENARIO_2_SERIES } from '../data/scenarios.js'
+import { CELLS, overloadLine, priorityLabels, priorityMap, rank, spareTime, whyFirst } from './rank.js'
+import { at, expandSeries, finishTime, freeMinutes, monthWeeks, parseDuration } from './time.js'
 
 const NOW = at(8, 19, 0)
 const titles = (list) => list.map((t) => t.title)
 const quiz = { ...QUIZ, id: 'quiz', cell: 'Classes', done: false }
 const s1 = () => SCENARIOS[1].tasks()
-const mk = (id, due, effort, pct = null) => ({ id, title: id, cell: 'Classes', due, effort, pct })
+const mk = (id, due, effort, pct = null, cell = 'Classes') => ({ id, title: id, cell, due, effort, pct })
+const blocks2 = expandSeries(SCENARIO_2_SERIES, NOW, at(14))
+const blocks3 = expandSeries(SCENARIOS[3].series(), NOW, at(5, 0, 0, 12))
 
 describe('Scenario 1', () => {
   it('before the quiz: the lab report is first and nothing is under the line', () => {
@@ -51,7 +53,7 @@ describe('Scenario 1', () => {
 })
 
 describe('Scenario 2', () => {
-  const order = (tasks) => titles(rank(tasks, NOW, SCENARIO_2_BLOCKS).order)
+  const order = (tasks) => titles(rank(tasks, NOW, blocks2).order)
 
   it('moves Homework 9 from second to fourth, and back', () => {
     const tasks = SCENARIO_2_IMPORT.map((t) => ({ ...t }))
@@ -64,11 +66,11 @@ describe('Scenario 2', () => {
 
 describe('Scenario 3', () => {
   it('shows Order motor parts ahead of the PHYS reading', () => {
-    const r = rank(SCENARIOS[3].tasks(), NOW, SCENARIOS[3].blocks())
+    const r = rank(SCENARIOS[3].tasks(), NOW, blocks3)
     expect(titles(r.order).slice(0, 2)).toEqual(['Order motor parts', 'PHYS 2211 Reading'])
     expect(r.below).toEqual([])
     const [card] = r.order
-    expect(whyFirst(card, r, NOW, SCENARIOS[3].blocks())[0]).toContain('least spare time')
+    expect(whyFirst(card, r, NOW, blocks3)[0]).toContain('least spare time')
   })
 
   it('leaves undated tasks out of the ranking', () => {
@@ -78,7 +80,7 @@ describe('Scenario 3', () => {
 
   it('counts the work shift against the gym session', () => {
     const gym = SCENARIOS[3].tasks().find((t) => t.id === 'gym')
-    const shift = SCENARIOS[3].blocks().filter((b) => b.title === 'Work shift')
+    const shift = blocks3.filter((b) => b.title === 'Work shift')
     expect(spareTime(gym, NOW, shift)).toBe(spareTime(gym, NOW) - 240)
   })
 })
@@ -160,4 +162,45 @@ describe('parseDuration', () => {
   ])('reads %s', (text, minutes) => expect(parseDuration(text)).toBe(minutes))
 
   it.each(['', 'soon', '0', '-5'])('rejects %s', (text) => expect(parseDuration(text)).toBeNull())
+})
+
+describe('V2 ranking additions', () => {
+  it('breaks a tie by the cell order the student chose', () => {
+    const tasks = [mk('club', at(9, 20, 0), 60, null, 'Clubs'), mk('class', at(9, 20, 0), 60, null, 'Classes')]
+    expect(titles(rank(tasks, NOW).order)).toEqual(['class', 'club'])
+    const clubsFirst = ['Clubs', ...CELLS.filter((c) => c !== 'Clubs')]
+    expect(titles(rank(tasks, NOW, [], clubsFirst).order)).toEqual(['club', 'class'])
+  })
+
+  it('labels every ranked task, and anything under the line is Low', () => {
+    const r = rank([...s1(), quiz], NOW)
+    const labels = priorityMap(r)
+    expect(labels.get('econ-post')).toBe('Low')
+    expect(labels.get('quiz')).toBe('High')
+  })
+
+  it('explains a card from under the line when everything ranked is skipped', () => {
+    const r = rank([...s1(), quiz], NOW)
+    const econ = r.below[0]
+    const reasons = whyFirst(econ, r, NOW, [], r.order.map((t) => t.id))
+    expect(reasons[0]).toMatch(/^You skipped HIST 2111 Reading Quiz, .* and INTA 1200 Reading Response/)
+    expect(reasons[1]).toContain("Won't fit in time")
+  })
+})
+
+describe('repeating classes and shifts', () => {
+  it('repeats on their weekdays and skip Thanksgiving', () => {
+    const phys = SCENARIOS[3].series().filter((s) => s.kind === 'class')
+    const week = expandSeries(phys, at(22), at(29))
+    expect(week.map((b) => new Date(b.start * 60000).getUTCDate())).toEqual([23])
+    const shifts = expandSeries(SCENARIOS[3].series().filter((s) => s.kind === 'work'), at(22), at(29))
+    expect(shifts.map((b) => new Date(b.start * 60000).getUTCDate())).toEqual([23])
+  })
+
+  it('lays out a month in Sunday-first weeks', () => {
+    const weeks = monthWeeks(at(1))
+    expect(weeks).toHaveLength(5)
+    expect(weeks[0][0]).toBe(at(1))
+    expect(weeks[4].filter(Boolean)).toHaveLength(2)
+  })
 })

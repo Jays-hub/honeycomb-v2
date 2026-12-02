@@ -4,7 +4,6 @@ import { finishTime, freeMinutes, formatDuration } from './time.js'
 
 export const CELLS = ['Classes', 'Clubs', 'Work', 'Health', 'Personal goals']
 
-const cellIndex = (task) => CELLS.indexOf(task.cell)
 
 const byDeadline = (a, b) => a.due - b.due || b.effort - a.effort
 
@@ -24,9 +23,10 @@ function firstLateIndex(list, now, blocks) {
  * Ranks dated, unfinished tasks.
  * Returns { order, below, overload, deadlineOrder }: the ranked list, the tasks under
  * "Won't fit in time", whether an overload remains that nothing can relieve, and whether the list
- * fell back to deadline order.
+ * fell back to deadline order. Ties go to the cell that comes first in `cellOrder`.
  */
-export function rank(tasks, now, blocks = []) {
+export function rank(tasks, now, blocks = [], cellOrder = CELLS) {
+  const cellIndex = (task) => cellOrder.indexOf(task.cell)
   const keep = tasks.filter((task) => task.due != null && !task.done).sort(byDeadline)
   const below = []
   let overload = false
@@ -67,6 +67,13 @@ export function priorityLabels(count) {
   )
 }
 
+/** Priority label for every ranked task, by id. Anything under "Won't fit in time" is Low. */
+export function priorityMap({ order, below }) {
+  const labels = new Map(priorityLabels(order.length).map((label, i) => [order[i].id, label]))
+  below.forEach((task) => labels.set(task.id, 'Low'))
+  return labels
+}
+
 /** Work against time left at the first late task, before anything moves. Null when it all fits. */
 export function overloadLine(tasks, now, blocks = []) {
   const list = tasks.filter((task) => task.due != null && !task.done).sort(byDeadline)
@@ -77,16 +84,27 @@ export function overloadLine(tasks, now, blocks = []) {
   return { work, left: freeMinutes(now, deadline, blocks), deadline }
 }
 
+const listTitles = (tasks) => {
+  const titles = tasks.map((t) => t.title)
+  return titles.length < 3 ? titles.join(' and ') : `${titles.slice(0, -1).join(', ')} and ${titles.at(-1)}`
+}
+
 /** "Why this first" sentences. Each one cites a factor that actually decided the order. */
 export function whyFirst(task, ranking, now, blocks = [], skipped = []) {
   const reasons = []
   const position = ranking.order.indexOf(task)
-  const passed = ranking.order.slice(0, Math.max(position, 0)).filter((t) => skipped.includes(t.id))
+  // A card from under the line means every ranked task ahead of it was skipped, or none fit.
+  const ahead = position === -1 ? ranking.order : ranking.order.slice(0, position)
+  const passed = ahead.filter((t) => skipped.includes(t.id))
   if (passed.length > 0) {
-    reasons.push(`You skipped ${passed.map((t) => t.title).join(' and ')}, so this is the next task.`)
+    reasons.push(`You skipped ${listTitles(passed)}, so this is the next task.`)
   }
   if (position === -1) {
-    reasons.push('Nothing left fits before its deadline. This task has the highest rank of what remains.')
+    reasons.push(
+      passed.length > 0
+        ? 'It is under "Won\'t fit in time," so it may not be done before its deadline.'
+        : 'Nothing left fits before its deadline. This task has the highest rank of what remains.',
+    )
     return reasons
   }
   const next = ranking.order[position + 1]

@@ -9,6 +9,7 @@ export default function Menu() {
     <main className="narrow">
       <Logo />
       <h1>Prototype menu</h1>
+      <p className="tag tag-strong">Version 2</p>
       <p>
         Honeycomb ranks a Georgia Tech student&apos;s school, club, job and personal tasks into one
         &quot;Do this next&quot; card. Pick a scenario to load its sample data.
@@ -27,7 +28,7 @@ export default function Menu() {
           </li>
         ))}
       </ol>
-      <footer>Team A17, CS 3803. Built with Claude Code (Claude Opus 5.5).</footer>
+      <footer>Team A17, CS 3803. Prototype V2, revised after peer feedback. Built with Claude Code (Claude Opus 5.5).</footer>
     </main>
   )
 }
