@@ -12,7 +12,7 @@ from the V2 assignment page and Team A13's heuristic evaluation of V1. This plan
 | Scope | Every A13 finding below, plus four gaps from the team's own V1 review. |
 | Screenshots | All in `docs/screenshots/`: `v1-before/`, `a13-evaluation/` and `v2-after/`, made by `scripts/screenshots.mjs`. |
 | Saved state | sessionStorage, as in V1, under a `honeycomb-v2-` key. V1 and V2 share the `jays-hub.github.io` origin, so V1's keys would load into V2 in the same tab. |
-| Scenarios | The same three V1 scenarios and sample data, so the V1 scenario documents still work. Labels the V1 guides quote stay where the screen still has them. |
+| Scenarios | The same three V1 scenarios and sample data, so the scenarios read the same as in V1. Labels the V1 guides quote stay where the screen still has them. |
 | Feedback sources | A13's evaluation and the team's V1 review. No PM feedback is on file. |
 
 ## What A13 found
@@ -69,7 +69,9 @@ get done, and the recommendation card, especially "Why this first" with the free
 
 ## Labels that changed from V1
 
-The V1 step-by-step guides quote these, so a V2 guide needs the new wording.
+The V1 step-by-step guides (in `TeamA17-HiFiPrototypeV1.pdf`) quote these. V2 doesn't ask for new
+guides, but anyone walking the V1 guides through V2, or quoting them in the UX Report, needs this
+table.
 
 | V1 | V2 |
 |---|---|
