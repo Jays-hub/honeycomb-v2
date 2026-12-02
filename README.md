@@ -1,9 +1,11 @@
-# Honeycomb prototype V1
+# Honeycomb prototype V2
 
-Team A17's mid-high-fidelity prototype for CS 3803, Fall 2026. Honeycomb ranks a Georgia Tech
-student's school, club, job and personal tasks into one "Do this next" card.
+Team A17's revised mid-high-fidelity prototype for CS 3803, Fall 2026. Honeycomb ranks a Georgia Tech
+student's school, club, job and personal tasks into one "Do this next" card. V2 responds to Team A13's
+heuristic evaluation of V1; `docs/v2-plan.md` lists every change and the finding behind it.
 
-**Live link:** https://jays-hub.github.io/honeycomb-v1/
+**Live link:** https://jays-hub.github.io/honeycomb-v2/
+**V1, as graded:** https://jays-hub.github.io/honeycomb-v1/ ([repo](https://github.com/Jays-hub/honeycomb-v1))
 
 This prototype uses fictional sample data. It has no real Canvas or Google connection. Do not enter
 real links or passwords. Keep secrets, interview notes and recordings out of this repo.
@@ -14,31 +16,27 @@ real links or passwords. Keep secrets, interview notes and recordings out of thi
 npm ci
 npm run dev      # local development
 npm run build    # production build in dist/
-npm run preview  # serve the build locally, used for the backup laptop
+npm run preview  # serve the build locally
 npm test         # ranking rules and the scripted run of all three scenarios
 ```
 
-## Work on it with Claude Code
+## Screenshots
 
-Run `claude` in this folder. `CLAUDE.md` loads automatically and points to the plan, build notes and
-assignment summary in `docs/`.
+`docs/screenshots/` holds the screenshot history for the UX Report: V1 before any change, the
+screenshots from A13's evaluation, and V2 after. To refresh the V2 set, run `npm run build`,
+`npm run preview`, then `node scripts/screenshots.mjs v2 http://localhost:4173/`. It uses the installed
+Google Chrome.
 
 ## Deploy
 
-Every push to `main` deploys to GitHub Pages until the V1 freeze.
-
-## Freeze V1
-
-The assignment bans changes to the V1 link until it is graded. To freeze:
+Every push to `main` deploys to GitHub Pages. To freeze V2 once it's submitted:
 
 ```sh
-gh variable set FROZEN --body true --repo Jays-hub/honeycomb-v1
-git tag v1.0 && git push origin v1.0
+gh variable set FROZEN --body true --repo Jays-hub/honeycomb-v2
+git tag v2.0 && git push origin v2.0
 ```
 
-After that, pushes to `main` no longer deploy, and only a `v1.*` tag can. Until the Canvas submission
-on Thursday, a fix gets a new tag (`v1.1`) and an entry in the AI log. After it, nothing changes.
-V2 lives in a separate repo with its own link.
+After that, pushes to `main` no longer deploy, and only a `v2.*` tag can.
 
 ## AI use
 

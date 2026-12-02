@@ -1,11 +1,11 @@
 # Generated with Claude Code (Claude Opus 5.5) for Team A17, CS 3803.
-# main deploys until the repo variable FROZEN is true. After that, only v1.* tags deploy.
+# main deploys until the repo variable FROZEN is true. After that, only v2.* tags deploy.
 name: Deploy to GitHub Pages
 
 on:
   push:
     branches: [main]
-    tags: ['v1.*']
+    tags: ['v2.*']
   workflow_dispatch:
 
 permissions:

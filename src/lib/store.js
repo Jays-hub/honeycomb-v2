@@ -4,7 +4,7 @@ import { DEMO_START, SCENARIOS, SCENARIO_2_BLOCKS, SCENARIO_2_IMPORT } from '../
 import { rank } from './rank.js'
 import { formatDateTime, formatDuration, formatTime } from './time.js'
 
-const key = (id) => `honeycomb-scenario-${id}`
+const key = (id) => `honeycomb-v2-scenario-${id}`
 
 export function initialState(id) {
   const scenario = SCENARIOS[id]

@@ -30,3 +30,6 @@ dist-ssr
 # Personal Claude Code settings
 .claude/settings.local.json
 CLAUDE.local.md
+
+# Peer evaluations name their authors, so they stay out of this public repo
+*Evaluation-of-*
